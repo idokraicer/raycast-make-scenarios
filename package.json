@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "make-scenarios",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Search Make Scenarios",
   "description": "Search, browse, and open Make.com scenarios across all your organizations, teams, and zones",
   "icon": "extension-icon.png",
