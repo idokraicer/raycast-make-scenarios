@@ -7,7 +7,7 @@ import {
   Toast,
   showToast,
 } from "@raycast/api";
-import { syncCatalog } from "./catalog/service.js";
+import { hasCatalogData, syncCatalog } from "./catalog/service.js";
 import { OrganizationListRow } from "./catalog/types.js";
 import { OrgScenariosView } from "./components/org-scenarios-view.js";
 import { SkippedOrgsSection } from "./components/skipped-orgs-section.js";
@@ -18,6 +18,7 @@ import { useRecents } from "./hooks/use-recents.js";
 import { useSkippedOrganizations } from "./hooks/use-skipped-organizations.js";
 import { buildOrgScenariosUrl, zoneLabel } from "./utils/url.js";
 import { useState } from "react";
+import { MissingOrgRow } from "./components/missing-org-row.js";
 
 export default function SearchOrganizations() {
   const [searchText, setSearchText] = useState("");
@@ -39,7 +40,9 @@ export default function SearchOrganizations() {
     }
   };
 
-  const isLoading = syncStatus.isRunning || organizations.isLoading;
+  // A background refresh of an existing catalog should not spin the list forever.
+  const isLoading =
+    organizations.isLoading || (syncStatus.isRunning && !hasCatalogData());
 
   return (
     <List
@@ -53,12 +56,8 @@ export default function SearchOrganizations() {
         onLoadMore: organizations.loadMore,
       }}
     >
-      {!isLoading && organizations.rows.length === 0 && (
-        <List.EmptyView
-          title="No organizations found"
-          description="Check your API token and zone in extension preferences."
-          icon={Icon.MagnifyingGlass}
-        />
+      {!organizations.isLoading && organizations.rows.length === 0 && (
+        <MissingOrgRow isSyncing={syncStatus.isRunning} />
       )}
       {organizations.rows.map((item: OrganizationListRow) => {
         const url = buildOrgScenariosUrl(item.zone, item.teamId);
