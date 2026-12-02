@@ -20,14 +20,24 @@ Search, browse, and open [Make.com](https://www.make.com) scenarios across all y
 | **Search Make** | Unified search across scenarios and organizations with a type dropdown filter |
 | **Search Make Scenarios** | Browse all scenarios with filtering by organization or team |
 | **Search Make Organizations** | Search organizations and jump to their scenarios page |
+| **Manage Make Tokens** | Add or remove the API tokens search uses, one per organization |
 
 ## Setup
 
-1. Install the extension
-2. Get your Make.com API token from your [profile settings](https://www.make.com/en/profile/api)
-3. On first launch, enter your **API Token** and select your **Zone** (found in your Make.com account URL, e.g. `eu1.make.com`)
+Make issues API tokens bound to a single organization, so search covers the
+organizations you have added a token for.
 
-> The extension accepts both the bare token value and the `Token xxx` format.
+1. Install the extension
+2. Create an API token in Make for each organization you work in
+3. Run **Manage Make Tokens** → **Add Organization-Scoped Token** and paste each one. The organization
+   and zone are detected automatically; tokens are kept in Raycast's encrypted storage.
+4. Search resyncs on its next open. When a search finds nothing, a "No results found" row
+   links straight to **Manage Make Tokens** in case the scenario lives in another organization.
+
+A legacy global token (one token for every organization) keeps working until Make
+retires global tokens: set **Global API Token (legacy)** and its **Zone** in the
+extension preferences. It is used for any organization without its own token. Both
+the bare token value and the `Token xxx` format are accepted.
 
 ## Supported Zones
 

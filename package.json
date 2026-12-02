@@ -29,20 +29,26 @@
       "title": "Search Make Organizations",
       "description": "Search and jump into a Make.com organization's scenarios page",
       "mode": "view"
+    },
+    {
+      "name": "manage-tokens",
+      "title": "Manage Make Tokens",
+      "description": "Add or remove the Make API tokens (one per organization) that search uses",
+      "mode": "view"
     }
   ],
   "preferences": [
     {
       "name": "apiToken",
-      "title": "API Token",
-      "description": "Your Make.com API token (the value after 'Token ', found in your Make.com profile settings)",
+      "title": "Global API Token (legacy)",
+      "description": "Optional legacy global Make API token. It keeps working until Make retires global tokens; add organization-scoped tokens with the Manage Make Tokens command.",
       "type": "password",
-      "required": true
+      "required": false
     },
     {
       "name": "zone",
       "title": "Zone",
-      "description": "Your Make.com zone (e.g. eu1.make.com, eu2.make.com, us1.make.com). Found in your Make.com account URL.",
+      "description": "Zone of the legacy global token above (e.g. eu1.make.com). Organization-scoped tokens detect their zone automatically.",
       "type": "dropdown",
       "required": true,
       "default": "eu1.make.com",

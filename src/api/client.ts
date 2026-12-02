@@ -1,17 +1,19 @@
-import { getPreferenceValues } from "@raycast/api";
 import { Zone } from "./types.js";
+import {
+  NoTokenError,
+  getCredentials,
+  normalizeToken,
+  pickCredential,
+} from "../auth/tokens.js";
 
-function getAuthHeader(): string {
-  const { apiToken } = getPreferenceValues<{ apiToken: string }>();
-  const token = apiToken.trim();
-  if (!token) {
-    throw new Error("API token is empty. Set it in extension preferences.");
-  }
-  // Handle both "Token xxx" and bare "xxx" input
-  if (token.toLowerCase().startsWith("token ")) {
-    return token;
-  }
-  return `Token ${token}`;
+async function resolveToken(options: FetchOptions): Promise<string> {
+  if (options.token) return normalizeToken(options.token);
+  const credential = pickCredential(
+    await getCredentials(),
+    options.organizationId,
+  );
+  if (!credential) throw new NoTokenError();
+  return credential.token;
 }
 
 function baseUrl(zone: Zone): string {
@@ -21,6 +23,10 @@ function baseUrl(zone: Zone): string {
 export interface FetchOptions {
   zone: Zone;
   path: string;
+  /** Organization the request is for; picks that organization's own token. */
+  organizationId?: number;
+  /** Use exactly this token (e.g. while validating a new token). */
+  token?: string;
   params?: Record<string, string>;
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -148,6 +154,7 @@ export async function apiFetch<T>(options: FetchOptions): Promise<T> {
     timeoutMs = DEFAULT_TIMEOUT_MS,
   } = options;
   const url = new URL(`${baseUrl(zone)}${path}`);
+  const authorization = `Token ${await resolveToken(options)}`;
   if (params) {
     for (const [key, value] of Object.entries(params)) {
       url.searchParams.set(key, value);
@@ -161,7 +168,7 @@ export async function apiFetch<T>(options: FetchOptions): Promise<T> {
     try {
       response = await fetch(url.toString(), {
         headers: {
-          Authorization: getAuthHeader(),
+          Authorization: authorization,
           "Content-Type": "application/json",
         },
         signal: timeout.signal,
@@ -192,7 +199,7 @@ export async function apiFetch<T>(options: FetchOptions): Promise<T> {
     if (!response.ok) {
       if (response.status === 401) {
         throw new ApiError(
-          `Authentication failed on ${zone}. Check your API token.`,
+          `Authentication failed on ${zone}. Check your API tokens (Manage Make Tokens).`,
           {
             status: response.status,
             statusText: response.statusText,

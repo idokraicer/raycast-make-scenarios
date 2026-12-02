@@ -10,6 +10,7 @@ import {
 import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { getTokensUpdatedAt } from "../auth/tokens.js";
 import {
   fetchCurrentUserId,
   fetchFolders,
@@ -68,7 +69,6 @@ export const PAGE_SIZE = 100;
 
 const CATALOG_SCHEMA_VERSION = 2;
 const SYNC_TTL_MS = 15 * 60 * 1000;
-const LOCK_STALE_MS = 30 * 60 * 1000;
 const WAIT_FOR_SYNC_TIMEOUT_MS = 5 * 60 * 1000;
 const INDEX_ORG_CONCURRENCY = 2;
 const INDEX_TEAM_CONCURRENCY = 4;
@@ -624,7 +624,10 @@ function tryAcquireSyncLock(): (() => void) | null {
 
     try {
       const stats = statSync(LOCK_PATH);
-      if (Date.now() - stats.mtimeMs > LOCK_STALE_MS) {
+      // A running sync refreshes the lock with every progress update. The lock's pid
+      // is the shared Raycast Backend process, which outlives a command that was
+      // closed or reloaded mid-sync, so a silent lock counts as abandoned.
+      if (Date.now() - stats.mtimeMs > SYNC_STATUS_STALE_MS) {
         unlinkSync(LOCK_PATH);
         return tryAcquireSyncLock();
       }
@@ -789,7 +792,9 @@ async function buildTeamRowsFastIndex(
   const rows: ScenarioRow[] = [];
   let scenarioCount = 0;
 
-  for await (const scenarios of fetchScenarioPages(org.zone, team.id)) {
+  for await (const scenarios of fetchScenarioPages(org.zone, team.id, {
+    organizationId: org.id,
+  })) {
     scenarioCount += scenarios.length;
     onProgress?.({ teamName: team.name, scenarioCount });
 
@@ -957,8 +962,10 @@ async function enrichOrganizationRows(
 
         onProgress?.({ orgName: facet.orgName, teamName: team.teamName });
         const [folders, hooks] = await Promise.all([
-          fetchFolders(facet.zone, team.teamId),
-          fetchHooks(facet.zone, team.teamId),
+          fetchFolders(facet.zone, team.teamId, {
+            organizationId: facet.orgId,
+          }),
+          fetchHooks(facet.zone, team.teamId, { organizationId: facet.orgId }),
         ]);
 
         rowsByTeam.set(
@@ -1460,7 +1467,9 @@ export async function resolveScenarioWebhookUrl(
     return null;
   }
 
-  const hooks = await fetchHooks(item.zone, item.teamId);
+  const hooks = await fetchHooks(item.zone, item.teamId, {
+    organizationId: item.orgId,
+  });
   const webhookUrl = hooks.find((hook) => hook.id === item.hookId)?.url ?? null;
 
   const rootDir = getPreferredCatalogRoot();
@@ -1479,9 +1488,13 @@ export async function syncCatalog({
   force?: boolean;
 } = {}): Promise<void> {
   const activeManifest = readActiveManifest();
+  // A token added or removed since the last sync changes which orgs are reachable.
+  const tokensChanged =
+    (await getTokensUpdatedAt()) > (activeManifest?.lastSuccessfulSyncAt ?? 0);
 
   if (
     !force &&
+    !tokensChanged &&
     activeManifest?.lastSuccessfulSyncAt &&
     activeManifest.enrichmentPendingOrgKeys.length === 0 &&
     Date.now() - activeManifest.lastSuccessfulSyncAt < SYNC_TTL_MS

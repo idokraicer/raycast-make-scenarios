@@ -1,6 +1,6 @@
-import { Icon, List, Toast, showToast } from "@raycast/api";
+import { List, Toast, showToast } from "@raycast/api";
 import { useMemo, useState } from "react";
-import { syncCatalog } from "./catalog/service.js";
+import { hasCatalogData, syncCatalog } from "./catalog/service.js";
 import { ScenarioRow } from "./catalog/types.js";
 import { ScenarioListItem } from "./components/scenario-list-item.js";
 import { SkippedOrgsSection } from "./components/skipped-orgs-section.js";
@@ -10,6 +10,7 @@ import { useCatalogSyncStatus } from "./hooks/use-catalog-sync-status.js";
 import { usePinned } from "./hooks/use-pinned.js";
 import { useRecents } from "./hooks/use-recents.js";
 import { useSkippedOrganizations } from "./hooks/use-skipped-organizations.js";
+import { MissingOrgRow } from "./components/missing-org-row.js";
 
 export default function SearchScenarios() {
   const [filter, setFilter] = useState("all");
@@ -48,7 +49,9 @@ export default function SearchScenarios() {
     }
   };
 
-  const isLoading = syncStatus.isRunning || scenarios.isLoading;
+  // A background refresh of an existing catalog should not spin the list forever.
+  const isLoading =
+    scenarios.isLoading || (syncStatus.isRunning && !hasCatalogData());
 
   return (
     <List
@@ -85,12 +88,8 @@ export default function SearchScenarios() {
         onLoadMore: scenarios.loadMore,
       }}
     >
-      {!isLoading && scenarios.rows.length === 0 && (
-        <List.EmptyView
-          title="No scenarios found"
-          description="Check your API token and zone in extension preferences."
-          icon={Icon.MagnifyingGlass}
-        />
+      {!scenarios.isLoading && scenarios.rows.length === 0 && (
+        <MissingOrgRow isSyncing={syncStatus.isRunning} />
       )}
       {scenarios.rows.map((item: ScenarioRow) => (
         <ScenarioListItem

@@ -36,13 +36,15 @@ export function ScenarioLogsView({
     isLoading: logsLoading,
     revalidate,
   } = useCachedPromise(
-    (zone, scenarioId) => fetchScenarioLogs(zone, scenarioId),
-    [item.zone, item.scenarioId],
+    (zone, scenarioId, organizationId) =>
+      fetchScenarioLogs(zone, scenarioId, { organizationId }),
+    [item.zone, item.scenarioId, item.orgId],
   );
 
   const { data: users, isLoading: usersLoading } = useCachedPromise(
-    (zone, teamId) => fetchUsers(zone, teamId),
-    [item.zone, item.teamId],
+    (zone, teamId, organizationId) =>
+      fetchUsers(zone, teamId, { organizationId }),
+    [item.zone, item.teamId, item.orgId],
   );
 
   const userMap = useMemo(() => {

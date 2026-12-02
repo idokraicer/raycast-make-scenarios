@@ -8,7 +8,7 @@ import {
   showToast,
 } from "@raycast/api";
 import { useCallback, useMemo, useState } from "react";
-import { syncCatalog } from "./catalog/service.js";
+import { hasCatalogData, syncCatalog } from "./catalog/service.js";
 import { OrganizationListRow, ScenarioRow } from "./catalog/types.js";
 import {
   useCatalogSearch,
@@ -26,6 +26,7 @@ import { OrgScenariosView } from "./components/org-scenarios-view.js";
 import { SkippedOrgsSection } from "./components/skipped-orgs-section.js";
 import { buildOrgScenariosUrl, zoneLabel } from "./utils/url.js";
 import { parseDropdownFilter, parseSearchText } from "./utils/search-filter.js";
+import { MissingOrgRow } from "./components/missing-org-row.js";
 
 export default function SearchMake() {
   const [dropdownValue, setDropdownValue] = useState("type:all");
@@ -109,15 +110,18 @@ export default function SearchMake() {
         recentRows.rows.length > 0 ||
         scenarioRows.rows.length > 0)) ||
     (showOrgs && organizationRows.rows.length > 0);
-  const isLoading =
+  // Loading the current query's results. A background catalog sync is not part of
+  // this, so the empty state still shows (with a note) while the catalog reindexes.
+  const queryLoading =
     pinned.isLoading ||
     recents.isLoading ||
-    syncStatus.isRunning ||
     (!hasResults &&
       (pinnedRows.isLoading ||
         recentRows.isLoading ||
         scenarioRows.isLoading ||
         organizationRows.isLoading));
+  // A background refresh of an existing catalog should not spin the list forever.
+  const isLoading = queryLoading || (syncStatus.isRunning && !hasCatalogData());
 
   const refresh = useCallback(async () => {
     try {
@@ -181,12 +185,8 @@ export default function SearchMake() {
         onLoadMore: loadMore,
       }}
     >
-      {!isLoading && !hasResults && (
-        <List.EmptyView
-          title="No results found"
-          description="Check your API token and zone in extension preferences."
-          icon={Icon.MagnifyingGlass}
-        />
+      {!queryLoading && !hasResults && (
+        <MissingOrgRow isSyncing={syncStatus.isRunning} />
       )}
       {showScenarios && pinnedRows.rows.length > 0 && (
         <List.Section

@@ -9,10 +9,32 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- Manage Make Tokens command: store one Make API token per organization (Make's
+  organization-scoped tokens), with organization and zone detected automatically.
+- A search with no results shows a "No results found" row that suggests adding an
+  organization-scoped API key and opens Manage Make Tokens.
 - GitHub Actions CI workflow that runs lint, tests, and build checks.
 - Release checklist documentation.
 - MIT license file.
 - Vitest test runner integration via npm scripts.
+
+### Changed
+
+- Every request uses the token of the scenario's organization; organization
+  discovery merges the organizations of all stored tokens.
+- The API Token preference is now optional: a legacy global token that keeps
+  serving organizations without their own token until Make retires global tokens.
+- Adding or removing a token triggers a catalog resync on the next search.
+- Global tokens can no longer be added in Manage Make Tokens; it accepts
+  organization-scoped tokens only.
+
+### Fixed
+
+- A background catalog refresh no longer keeps the search list spinning; the list
+  spins only while the current query loads (or while there is no catalog yet).
+- A sync lock left by a command that closed or reloaded mid-sync is recovered after
+  2 minutes instead of blocking syncs for 30 minutes (the lock's pid is the shared
+  Raycast Backend process, which never exits).
 
 ## [0.1.0] - 2026-03-09
 
