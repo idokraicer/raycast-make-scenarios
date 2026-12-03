@@ -40,13 +40,19 @@ describe("demo fixtures", () => {
     );
   });
 
-  it("uses only example domains and returns null for unknown paths", () => {
+  it("generates Make-style webhook URLs in the team's zone", () => {
     const { hooks } = demoResponse("/hooks", { teamId: "51001" }) as {
       hooks: Array<{ url: string }>;
     };
+    expect(hooks.length).toBeGreaterThan(0);
     expect(
-      hooks.every((h) => h.url.startsWith("https://hook.example.com/")),
+      hooks.every((h) =>
+        /^https:\/\/hook\.eu1\.make\.com\/[a-z0-9]{32}$/.test(h.url),
+      ),
     ).toBe(true);
+  });
+
+  it("returns null for unknown paths and uses demo tokens", () => {
     expect(demoResponse("/unknown")).toBeNull();
     expect(DEMO_TOKENS.every((t) => t.token.startsWith("demo-token-"))).toBe(
       true,
