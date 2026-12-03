@@ -17,9 +17,7 @@ Search, browse, and open [Make.com](https://www.make.com) scenarios across all y
 
 | Command | Description |
 | --- | --- |
-| **Search Make** | Unified search across scenarios and organizations with a type dropdown filter |
-| **Search Make Scenarios** | Browse all scenarios with filtering by organization or team |
-| **Search Make Organizations** | Search organizations and jump to their scenarios page |
+| **Search Make** | Search scenarios and organizations; filter by type, status (active or paused) or organization from the dropdown, or type `>` to search organizations |
 | **Manage Make Tokens** | Add or remove the API tokens search uses, one per organization |
 
 ## Setup
@@ -38,6 +36,20 @@ A legacy global token (one token for every organization) keeps working until Mak
 retires global tokens: set **Global API Token (legacy)** and its **Zone** in the
 extension preferences. It is used for any organization without its own token. Both
 the bare token value and the `Token xxx` format are accepted.
+
+## Store screenshots (demo mode)
+
+Demo mode fills every command with made-up organizations, scenarios, runs and tokens,
+so screenshots never show real data. It works only in development and only while a
+flag file exists; it uses its own catalog and cache, so your real data is untouched.
+
+1. Create the flag file:
+   `touch ~/Library/Application\ Support/com.raycast.macos/extensions/make-scenarios/demo-mode`
+2. Run `bun run dev`, then open **Search Make** (wait for the first sync to finish) and
+   **Manage Make Tokens**.
+3. Press Window Capture (`⌘⇧⌥M`) on each screen and choose **Save to Metadata**. The
+   images land in `metadata/` and ship with the next publish.
+4. Delete the flag file and restart `bun run dev` to go back to real data.
 
 ## Supported Zones
 

@@ -7,6 +7,24 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Demo mode (development only, behind a flag file) that fills every command with
+  made-up data for Store screenshots.
+- Published to the Optimate organization's private Raycast store.
+- Store screenshots (made with demo mode).
+
+### Fixed
+
+- The Zone preference is optional, so a fresh install no longer opens on a setup
+  screen; it only matters for the legacy global token.
+
+### Removed
+
+- The Search Make Scenarios and Search Make Organizations commands. Search Make
+  covers both with its type, status and organization filters, and this keeps the
+  extension within the Raycast Teams Free command limit.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

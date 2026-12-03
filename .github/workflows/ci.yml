@@ -22,5 +22,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run release checks
-        run: npm run check
+      # `ray lint` validates the private-store owner online, which needs a Raycast
+      # login, so CI runs its ESLint and Prettier checks directly. The manifest is
+      # still fully validated by `ray publish`, which requires being logged in.
+      - name: Lint
+        run: npx eslint src && npx prettier --check "src/**/*.{ts,tsx}"
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npx ray build
