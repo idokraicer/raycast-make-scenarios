@@ -6,6 +6,7 @@
   "description": "Search, browse, and open Make.com scenarios across all your organizations, teams, and zones",
   "icon": "extension-icon.png",
   "author": "ido_kraicer",
+  "owner": "optimate",
   "categories": [
     "Productivity",
     "Developer Tools"
