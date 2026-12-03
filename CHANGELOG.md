@@ -12,7 +12,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Demo mode (development only, behind a flag file) that fills every command with
   made-up data for Store screenshots.
 - Published to the Optimate organization's private Raycast store.
-- Store screenshots (made with demo mode).
+- Store screenshots (made with demo mode), including webhook search and the
+  Copy Webhook URL action.
 
 ### Fixed
 

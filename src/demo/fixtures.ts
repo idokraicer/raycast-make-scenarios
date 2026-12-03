@@ -1,6 +1,6 @@
 /**
- * Made-up Make data for demo mode (Store screenshots). Every name is fictional and
- * every URL uses example domains. Response shapes match the Make API endpoints the
+ * Made-up Make data for demo mode (Store screenshots). Every name is fictional,
+ * emails use example.com, and webhook ids are generated, so no URL points anywhere real. Response shapes match the Make API endpoints the
  * extension calls.
  */
 
@@ -154,6 +154,18 @@ function logsForScenario(scenarioId: number) {
   }));
 }
 
+/** A made-up 32-character webhook id that looks like Make's, derived from the hook id. */
+function fakeHookId(hookId: number): string {
+  const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+  let seed = hookId;
+  let out = "";
+  for (let i = 0; i < 32; i++) {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    out += alphabet[(seed >>> 16) % alphabet.length];
+  }
+  return out;
+}
+
 function page<T>(items: T[], params: Record<string, string> = {}): T[] {
   const offset = Number(params["pg[offset]"] ?? 0) || 0;
   const limit = Number(params["pg[limit]"] ?? items.length) || items.length;
@@ -189,11 +201,14 @@ export function demoResponse(
     return { scenarios: page(scenariosForTeam(Number(params.teamId)), params) };
   }
   if (path === "/hooks") {
+    const org = ORGS.find((o) =>
+      o.teams.some((t) => String(t.id) === params.teamId),
+    );
     const hooks = scenariosForTeam(Number(params.teamId))
       .filter((s) => s.hookId)
       .map((s) => ({
         id: s.hookId,
-        url: `https://hook.example.com/${s.hookId}demo`,
+        url: `https://hook.${org?.zone ?? "eu1.make.com"}/${fakeHookId(s.hookId!)}`,
       }));
     return { hooks: page(hooks, params) };
   }
