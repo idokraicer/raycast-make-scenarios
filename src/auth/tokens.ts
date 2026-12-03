@@ -1,6 +1,8 @@
 import { LocalStorage, getPreferenceValues } from "@raycast/api";
 import { Zone } from "../api/types.js";
 import { Credential, normalizeToken } from "./credentials.js";
+import { isDemoMode } from "../demo/index.js";
+import { DEMO_TOKENS } from "../demo/fixtures.js";
 
 export type { Credential } from "./credentials.js";
 export { normalizeToken, pickCredential } from "./credentials.js";
@@ -35,6 +37,7 @@ const CACHE_TTL_MS = 5_000;
 let cache: { credentials: Credential[]; at: number } | null = null;
 
 export async function loadStoredTokens(): Promise<StoredToken[]> {
+  if (isDemoMode()) return DEMO_TOKENS;
   const raw = await LocalStorage.getItem<string>(TOKENS_KEY);
   if (!raw) return [];
   try {
@@ -82,6 +85,7 @@ export async function getTokensUpdatedAt(): Promise<number> {
 
 /** The legacy global token from the extension preferences, if one is set. */
 export function getLegacyCredential(): Credential | null {
+  if (isDemoMode()) return null;
   const { apiToken, zone } = getPreferenceValues<{
     apiToken?: string;
     zone: Zone;

@@ -1,7 +1,11 @@
 import { Cache } from "@raycast/api";
 import { CatalogHotStartManifest, CatalogSyncStatus } from "./types.js";
+import { isDemoMode } from "../demo/index.js";
 
-const cache = new Cache({ capacity: 2_000_000 });
+const cache = new Cache({
+  capacity: 2_000_000,
+  ...(isDemoMode() ? { namespace: "demo" } : {}),
+});
 
 const HOT_START_KEY = "catalog-hot-start-v2";
 const VERSION_KEY = "catalog-version-v2";

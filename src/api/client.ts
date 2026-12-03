@@ -1,4 +1,6 @@
 import { Zone } from "./types.js";
+import { isDemoMode } from "../demo/index.js";
+import { demoResponse } from "../demo/fixtures.js";
 import {
   NoTokenError,
   getCredentials,
@@ -153,6 +155,14 @@ export async function apiFetch<T>(options: FetchOptions): Promise<T> {
     signal,
     timeoutMs = DEFAULT_TIMEOUT_MS,
   } = options;
+  if (isDemoMode()) {
+    const demo = demoResponse(path, params);
+    if (demo === null) {
+      throw new Error(`Demo mode has no data for ${path}`);
+    }
+    return demo as T;
+  }
+
   const url = new URL(`${baseUrl(zone)}${path}`);
   const authorization = `Token ${await resolveToken(options)}`;
   if (params) {

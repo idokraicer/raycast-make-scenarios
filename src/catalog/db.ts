@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { CatalogDiskManifest } from "./types.js";
+import { isDemoMode } from "../demo/index.js";
 
 export interface CatalogPaths {
   rootDir: string;
@@ -18,7 +19,11 @@ export interface CatalogPaths {
 
 const CURRENT_SCHEMA_VERSION = 2;
 
-export const CATALOG_DIR = join(environment.supportPath, "catalog");
+// Demo mode keeps its made-up catalog apart from the real one.
+export const CATALOG_DIR = join(
+  environment.supportPath,
+  isDemoMode() ? "catalog-demo" : "catalog",
+);
 export const ACTIVE_DIR = join(CATALOG_DIR, "active");
 export const WORK_ROOT_DIR = join(CATALOG_DIR, "work");
 export const LOCK_PATH = join(CATALOG_DIR, "sync.lock");

@@ -20,18 +20,6 @@
       "mode": "view"
     },
     {
-      "name": "search-scenarios",
-      "title": "Search Make Scenarios",
-      "description": "Search and browse Make.com scenarios across all organizations and zones",
-      "mode": "view"
-    },
-    {
-      "name": "search-organizations",
-      "title": "Search Make Organizations",
-      "description": "Search and jump into a Make.com organization's scenarios page",
-      "mode": "view"
-    },
-    {
       "name": "manage-tokens",
       "title": "Manage Make Tokens",
       "description": "Add or remove the Make API tokens (one per organization) that search uses",
