@@ -39,7 +39,7 @@
       "title": "Zone",
       "description": "Zone of the legacy global token above (e.g. eu1.make.com). Organization-scoped tokens detect their zone automatically.",
       "type": "dropdown",
-      "required": true,
+      "required": false,
       "default": "eu1.make.com",
       "data": [
         {

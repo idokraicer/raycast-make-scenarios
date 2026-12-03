@@ -12,6 +12,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Demo mode (development only, behind a flag file) that fills every command with
   made-up data for Store screenshots.
 - Published to the Optimate organization's private Raycast store.
+- Store screenshots (made with demo mode).
+
+### Fixed
+
+- The Zone preference is optional, so a fresh install no longer opens on a setup
+  screen; it only matters for the legacy global token.
 
 ### Removed
 

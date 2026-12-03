@@ -88,7 +88,7 @@ export function getLegacyCredential(): Credential | null {
   if (isDemoMode()) return null;
   const { apiToken, zone } = getPreferenceValues<{
     apiToken?: string;
-    zone: Zone;
+    zone?: Zone;
   }>();
   const token = normalizeToken(apiToken ?? "");
   if (!token) return null;
@@ -97,7 +97,7 @@ export function getLegacyCredential(): Credential | null {
     kind: "user",
     organizationId: null,
     organizationName: null,
-    zone,
+    zone: zone || "eu1.make.com",
   };
 }
 
